@@ -108,8 +108,11 @@ addEventListener('scroll',checkProofCards,{passive:true});addEventListener('resi
 
 // Crisp vector globe: each land dot fades in one at a time, in random order.
 document.querySelectorAll('img.growth-globe').forEach(img=>{
- fetch(img.src.replace(/\.png($|\?)/,'.svg$1')).then(r=>r.ok?r.text():Promise.reject()).then(text=>{
+ // 숨긴 지구본(카드 그림으로 바뀜)은 받지 않는다. 그림이 .webp 여도 같은 이름의 .svg 를 받는다.
+ if(getComputedStyle(img).display==='none')return;
+ fetch(img.src.replace(/\.(png|webp)($|\?)/,'.svg$2')).then(r=>r.ok?r.text():Promise.reject()).then(text=>{
   const svg=new DOMParser().parseFromString(text,'image/svg+xml').documentElement;
+  if(svg.nodeName!=='svg')return;
   svg.setAttribute('class','growth-globe');svg.setAttribute('aria-hidden','true');
   const dots=[...svg.querySelectorAll('ellipse')];
   dots.map(dot=>[Math.random(),dot]).sort((a,b)=>a[0]-b[0]).forEach(([,dot],i)=>dot.style.setProperty('--dot-delay',`${(.15+i*1.8/dots.length).toFixed(3)}s`));

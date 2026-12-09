@@ -948,24 +948,32 @@ if(visionMask){
  };
  const stack=section.querySelector('.growth-cascade-stack');
  const cards=[...stack.querySelectorAll('.growth-cascade-card')];
+ // 뒤 카드에 덮이는 카드를 어둡게 하는 덮개. 큰 카드의 filter:brightness 를 매 프레임 바꾸면 카드를 매번 다시 그려서, 투명도만 바꾸는 덮개를 쓴다.
+ const shades=cards.map(card=>{const shade=document.createElement('i');shade.className='proof-shade';shade.setAttribute('aria-hidden','true');card.append(shade);return shade;});
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
- let pending=false;
+ let pending=false,near=true,lastRelease='';
+ const lastScale=[],lastShade=[];
  const release=()=>{
   pending=false;
+  // 위치를 모두 읽은 뒤에 쓴다. 읽기와 쓰기를 섞으면 브라우저가 스타일과 배치를 여러 번 다시 계산한다.
   const pin=parseFloat(getComputedStyle(section).getPropertyValue('--growth-pin-top'))||92;
   const step=12;
-  const last=cards[cards.length-1];
   const bottom=stack.getBoundingClientRect().bottom-parseFloat(getComputedStyle(stack).paddingBottom);
-  const shift=reduced.matches?0:Math.min(0,bottom-last.offsetHeight-pin-heading.offsetHeight-(cards.length-1)*step);
-  section.style.setProperty('--growth-release',`${shift}px`);
+  const tops=cards.map(card=>card.getBoundingClientRect().top),heights=cards.map(card=>card.offsetHeight);
+  const shift=reduced.matches?0:Math.min(0,bottom-heights[heights.length-1]-pin-heading.offsetHeight-(cards.length-1)*step);
+  const releaseValue=`${shift}px`;
+  if(releaseValue!==lastRelease){lastRelease=releaseValue;section.style.setProperty('--growth-release',releaseValue);}
   cards.forEach((card,i)=>{
-   const next=cards[i+1];
-   const overlap=next?Math.max(0,Math.min(1,1-(next.getBoundingClientRect().top-card.getBoundingClientRect().top)/card.offsetHeight)):0;
-   card.style.setProperty('--proof-scale',reduced.matches?'1':String(1-overlap*.025));
-   card.style.setProperty('--proof-light',reduced.matches?'1':String(1-overlap*.06));
+   const overlap=i<cards.length-1?Math.max(0,Math.min(1,1-(tops[i+1]-tops[i])/heights[i])):0;
+   // 크기는 상속되는 CSS 변수 대신 scale 속성에 바로 쓴다. 변수를 바꾸면 카드 안 요소 전체의 스타일을 다시 계산한다.
+   const scale=reduced.matches?'1':(1-overlap*.025).toFixed(4),shade=reduced.matches?'0':(overlap*.06).toFixed(4);
+   if(lastScale[i]!==scale){lastScale[i]=scale;card.style.scale=scale;}
+   if(lastShade[i]!==shade){lastShade[i]=shade;shades[i].style.opacity=shade;}
   });
  };
- const request=()=>{if(!pending){pending=true;requestAnimationFrame(release);}};
+ const request=()=>{if(near&&!pending){pending=true;requestAnimationFrame(release);}};
+ // 섹션이 화면에서 한 화면 높이보다 멀리 있으면 계산하지 않는다.
+ new IntersectionObserver(entries=>{near=entries[entries.length-1].isIntersecting;if(near)request();},{rootMargin:'100% 0px'}).observe(section);
  new ResizeObserver(()=>{measure();request();}).observe(heading);measure();release();
  addEventListener('scroll',request,{passive:true});addEventListener('resize',request);
 })();

@@ -843,12 +843,12 @@ html body.approved-culture #team .acc__body p.fx-fixed .fx-line:not(:last-child)
 html body.approved-culture #team .acc__body p.fx-fixed .fx-gap{display:block!important;height:.9em!important}
 /* 성장 카드 쌓임 효과: 원래 화면 높이 760px 이상에서만 켜지던 것을 600px 이상으로 확대 (노트북 등 낮은 화면에서도 카드가 겹쳐 쌓이며 뒤 카드는 살짝 작아지고 어두워짐) */
 @media(min-width:901px) and (min-height:600px) and (max-height:759px){
- html body.feedback-v2 .growth-cascade-card{position:sticky!important;top:calc(100px + var(--growth-heading-height) + var(--card-index)*12px + var(--growth-release,0px))!important;height:min(31vw,480px,calc(100svh - var(--growth-heading-height) - 150px))!important;min-height:300px!important;transform:scale(var(--proof-scale,1))!important;filter:brightness(var(--proof-light,1))!important}
+ html body.feedback-v2 .growth-cascade-card{position:sticky!important;top:calc(100px + var(--growth-heading-height) + var(--card-index)*12px + var(--growth-release,0px))!important;height:min(31vw,480px,calc(100svh - var(--growth-heading-height) - 150px))!important;min-height:300px!important}
  html body.feedback-v2 .growth-cascade>.growth-tags-heading{position:sticky!important;top:calc(100px + var(--growth-release,0px))!important}
 }
 /* 성장 카드 쌓임 효과: 701~900px 폭(태블릿·좁은 창)에서도 데스크톱처럼 겹쳐 쌓임 (원래는 이 폭에서 카드가 순서대로 풀려 내려감) */
 @media(min-width:701px) and (max-width:900px) and (min-height:600px){
- html body.feedback-v2 .growth-cascade-card,html body.feedback-v2 .growth-cascade-card:not(:first-child){position:sticky!important;top:calc(100px + var(--growth-heading-height) + var(--card-index)*12px + var(--growth-release,0px))!important;height:min(340px,calc(100svh - var(--growth-heading-height) - 150px))!important;min-height:260px!important;transform:scale(var(--proof-scale,1))!important;filter:brightness(var(--proof-light,1))!important}
+ html body.feedback-v2 .growth-cascade-card,html body.feedback-v2 .growth-cascade-card:not(:first-child){position:sticky!important;top:calc(100px + var(--growth-heading-height) + var(--card-index)*12px + var(--growth-release,0px))!important;height:min(340px,calc(100svh - var(--growth-heading-height) - 150px))!important;min-height:260px!important}
  html body.feedback-v2 .growth-cascade>.growth-tags-heading{position:sticky!important;top:calc(100px + var(--growth-release,0px))!important}
 }
 /* 모바일 메뉴 버튼: 호버·포커스·열림 상태에서도 자리와 크기 고정, X 아이콘은 정확히 가운데 */
@@ -1018,3 +1018,8 @@ html body.approved-company .reimagine-flow-cards .reimagine-keyword,html body.ap
  html body.approved-company .city-film{width:calc(var(--city-height) * 1.7)!important;height:var(--city-height)!important}
  html body.approved-company .city-film-set>span{font-size:var(--city-type)!important}
 }
+/* 성장 카드 겹침: 뒤 카드에 덮이는 카드를 덮개 투명도로 어둡게 한다(approved-source.js 가 scale·opacity 를 정함).
+   카드와 덮개를 미리 별도 레이어로 두어 스크롤 중 카드를 다시 그리지 않게 한다. */
+html body.feedback-v2 .growth-cascade-card>.proof-shade{position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;pointer-events:none;z-index:30}
+@media(min-width:701px) and (min-height:600px) and (prefers-reduced-motion:no-preference){html body.feedback-v2 .growth-cascade-card{will-change:transform}html body.feedback-v2 .growth-cascade-card>.proof-shade{will-change:opacity}}
+@media(prefers-reduced-motion:reduce){html body.feedback-v2 .growth-cascade-card>.proof-shade{display:none}}

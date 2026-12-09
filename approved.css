@@ -646,7 +646,7 @@ body.approved-recruit{overflow-x:clip;overflow-y:visible}
 .feedback-v2 .metric-revenue .revenue-bar-label{font-size:clamp(14px,1.5vw,22px);font-weight:500;white-space:nowrap}
 .feedback-v2 .metric-revenue .revenue-bar-year{font-size:clamp(9px,.85vw,13px);white-space:nowrap}
 @media(min-width:901px) and (min-height:760px){
- .feedback-v2 .growth-cascade-card{position:sticky;top:calc(100px + var(--growth-heading-height) + var(--card-index)*12px + var(--growth-release,0px));height:min(31vw,480px,calc(100svh - var(--growth-heading-height) - 180px));min-height:340px;transform:scale(var(--proof-scale,1));filter:brightness(var(--proof-light,1))}
+ .feedback-v2 .growth-cascade-card{position:sticky;top:calc(100px + var(--growth-heading-height) + var(--card-index)*12px + var(--growth-release,0px));height:min(31vw,480px,calc(100svh - var(--growth-heading-height) - 180px));min-height:340px}
  .feedback-v2 .growth-cascade>.growth-tags-heading{position:sticky;top:calc(100px + var(--growth-release,0px))}
 }
 @media(max-width:900px){
