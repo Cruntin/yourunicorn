@@ -7,8 +7,23 @@
 (function () {
   var path = location.pathname.replace(/\/+$/, '').toLowerCase();
   var local = { '/faq': '/recruit/#faq', '/process': '/recruit/#journey', '/job_posting': '/recruit/#positions' };
-  var article = /^\/(job_posting\/[^/]+|team_interview|positioninterview_[a-z0-9_]+|intern_interview|wg668o9t|prh39s0t|7oqvw16h|wylpicxe)$/;
-  var target = local[path] || (article.test(path) ? 'https://article.yourunicorn.world' + location.pathname.replace(/\/+$/, '') + location.search : null);
+  // 나인하이어에 있던 아티클 주소 → 사이트 안 아티클 페이지 (2026-12-09 옮김. 공개 전인 글은 목록으로)
+  var I = '/article/interview/', S = '/article/story/';
+  var articles = {
+    '/team_interview': I, '/unicornstory': S, '/newsroom': '/article/media/',
+    '/article': I, '/en/article': I, '/jp/article': I,
+    '/mhn7rmo7': I + 'purchasing-manager/', '/wg668o9t': I + 'japan-marketer/', '/prh39s0t': I + 'content-marketer-junseo/',
+    '/7oqvw16h': I + 'content-designer/', '/wylpicxe': I + 'product-planner/', '/positioninterview_onlinemd': I + 'online-md/',
+    '/positioninterview_hrmanager': I + 'hr-manager/', '/positioninterview_contentmarketer': I + 'content-marketer-yunhee/', '/intern_interview': I,
+    '/ires444v': S + 'baskin-robbins-collab/', '/2gkc46wn': S + 'uu-restaurant/', '/5asx5aam': S + '2026-q2-refresh-day/',
+    '/ek2pvmqp': S + 'team-structure/', '/8wr4cnia': S + 'spring-picnic/', '/g282jsij': S + 'refresh-day/',
+    '/0p25roor': S + 'oliveyoung-rising-brand/', '/ibrkog69': S + 'welcome-kit/', '/2025sparkcorn': S + '2025-sparkcon/',
+    '/2025year-end-party': S + '2025-year-end-party/', '/startupstory': S
+  };
+  // 채용 공고 상세는 지금도 나인하이어에 있음
+  var job = /^\/job_posting\/[^/]+$/;
+  var target = local[path] || articles[path] || (/^\/positioninterview_[a-z0-9_]+$/.test(path) ? I : null) ||
+    (job.test(path) ? 'https://article.yourunicorn.world' + location.pathname.replace(/\/+$/, '') + location.search : null);
   if (target) location.replace(target);
 })();
 </script><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
