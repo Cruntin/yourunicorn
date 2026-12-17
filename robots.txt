@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /approved-company.html
 
 Sitemap: https://yourunicorn.world/sitemap.xml

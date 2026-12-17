@@ -47,7 +47,7 @@ jobs:
               echo "changed=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            git add recruit/index.html
+            git add recruit/index.html sitemap.xml
             git commit -m "Recruit 공고 목록 자동 갱신 (나인하이어)"
             if git push; then
               echo "changed=true" >> "$GITHUB_OUTPUT"

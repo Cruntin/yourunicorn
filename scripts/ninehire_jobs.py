@@ -3,7 +3,7 @@
 사용법:
   python3 scripts/ninehire_jobs.py           모집 중 공고 목록 출력
   python3 scripts/ninehire_jobs.py --all     마감·보관·비노출 공고까지 출력
-  python3 scripts/ninehire_jobs.py --write   recruit/index.html 공고 영역 갱신
+  python3 scripts/ninehire_jobs.py --write   recruit/index.html 공고 영역 갱신 (바뀌면 sitemap.xml 의 Recruit 수정일도 오늘로)
 
 NINEHIRE_API_KEY 환경변수로 인증한다. 키 값은 출력하지 않는다.
 """
@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -20,6 +21,8 @@ from pathlib import Path
 API_BASE = "https://api.ninehire.com/api/v2"
 PAGE_SIZE = 100
 RECRUIT_HTML = Path(__file__).resolve().parent.parent / "recruit" / "index.html"
+SITEMAP = Path(__file__).resolve().parent.parent / "sitemap.xml"
+RECRUIT_LASTMOD = re.compile(r"(<loc>https://yourunicorn\.world/recruit/</loc><lastmod>)[^<]*(</lastmod>)")
 START = "<!-- ninehire-jobs:start -->"
 END = "<!-- ninehire-jobs:end -->"
 JOB_BASE = "https://article.yourunicorn.world/job_posting/"
@@ -130,6 +133,19 @@ def write(jobs):
         return
     RECRUIT_HTML.write_text(updated, encoding="utf-8")
     print(f"recruit/index.html 갱신 (공고 {count}건)")
+    touch_sitemap()
+
+
+def touch_sitemap():
+    """검색엔진이 바뀐 공고를 빨리 다시 읽도록 sitemap.xml 의 Recruit 수정일을 오늘(KST)로 맞춘다."""
+    today = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
+    xml = SITEMAP.read_text(encoding="utf-8")
+    new, n = RECRUIT_LASTMOD.subn(lambda m: f"{m.group(1)}{today}{m.group(2)}", xml)
+    if n != 1:
+        print("sitemap.xml 에서 Recruit 항목을 찾지 못해 수정일은 그대로 둡니다.")
+    elif new != xml:
+        SITEMAP.write_text(new, encoding="utf-8")
+        print(f"sitemap.xml Recruit 수정일 {today}")
 
 
 def main():
